@@ -1,14 +1,13 @@
-# main.py
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import sqlite3
 import os
 
 app = FastAPI(title="API de CEP", version="1.0.0")
 
-# CORS para permitir acesso de qualquer origem
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,7 +16,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Caminho do banco (relativo para funcionar em qualquer ambiente)
+# Banco de dados
 DB_FILE = "ceps.db"
 
 def get_db_connection():
@@ -32,22 +31,22 @@ def get_db_connection():
         raise HTTPException(status_code=500, detail=f"Erro de conexão: {str(e)}")
 
 def normalize_cep(cep: str) -> str:
-    return cep.replace("-", "").replace(" ", "").replace("\r", "").replace("\n", "").strip()
+    return cep.replace("-", "").replace(" ", "").strip()
 
 @app.get("/")
 def root():
     return FileResponse("frontend/index.html")
 
 @app.get("/health")
-def health_check():
+def health():
     try:
         conn = get_db_connection()
         cursor = conn.execute("SELECT COUNT(*) FROM ceps")
         count = cursor.fetchone()[0]
         conn.close()
-        return {"status": "healthy", "total_ceps": count}
+        return {"status": "healthy", "total_ceps": count, "platform": "render"}
     except Exception as e:
-        return {"status": "unhealthy", "error": str(e)}
+        return {"status": "error", "message": str(e)}
 
 @app.get("/segmento/{cep}")
 def get_segmento(cep: str):
@@ -73,7 +72,8 @@ def get_segmento(cep: str):
         raise HTTPException(status_code=500, detail=f"Erro interno: {str(e)}")
 
 # Serve arquivos estáticos
-app.mount("/static", StaticFiles(directory="frontend"), name="static")
+if os.path.exists("frontend"):
+    app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
 if __name__ == "__main__":
     import uvicorn
