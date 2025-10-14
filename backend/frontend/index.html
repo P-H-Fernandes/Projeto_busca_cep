@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de CEP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        body { font-family: Arial, sans-serif; margin:50px; background-color: #f9f9f9; }
+        h1 { color:#333; }
+        input, button { padding:10px; font-size:16px; margin-right:5px; }
+        #resultado { margin-top:20px; padding:15px; background:#e3f2fd; border:1px solid #90caf9; display:inline-block; }
+        .erro { background:#ffcccc; border-color:#f44336; }
+    </style>
+</head>
+<body>
+    <h1>Consulta de CEP</h1>
+    <input type="text" id="cep" placeholder="Digite o CEP" maxlength="9">
+    <button onclick="consultarCEP()">Consultar</button>
+    <div id="resultado" style="display:none;"></div>
+    <br>
+    <br>
+    <br>
+    <div id="legenda">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Segmento</th>
+        <th scope="col">Região</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1</th>
+        <td>Retiro das Pedras</td>
+      </tr>
+      <tr>
+        <th scope="row">2</th>
+        <td>Casa Branca</td>
+      </tr>
+      <tr>
+        <th scope="row">3</th>
+        <td>Palhano</td>
+      </tr>
+      <tr>
+        <th scope="row">4</th>
+        <td>Tejuco</td>
+      </tr>
+      <tr>
+        <th scope="row">5</th>
+        <td>Parque da Cachoeira</td>
+      </tr>
+      <tr>
+        <th scope="row">6</th>
+        <td>Aranha</td>
+      </tr>
+      <tr>
+        <th scope="row">7</th>
+        <td>Ret Chale</td>
+      </tr>
+      <tr>
+        <th scope="row">8</th>
+        <td>Centro</td>
+      </tr>
+      <tr>
+        <th scope="row">9</th>
+        <td>Área Rural</td>
+        </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+    </div>
+
+    <script>
+        // Função para remover tudo que não for número
+        function normalizeCEP(cep) {
+            return cep.replace(/\D/g, '');
+        }
+
+        async function consultarCEP() {
+            const cepInput = document.getElementById('cep').value.trim();
+            const cepNormalized = normalizeCEP(cepInput);
+            const resultadoDiv = document.getElementById('resultado');
+
+            resultadoDiv.style.display = "none";
+            resultadoDiv.classList.remove("erro");
+
+            if (!cepNormalized || cepNormalized.length !== 8) {
+                alert("Digite um CEP válido com 8 números!");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/segmento/${cepNormalized}`);
+                
+                if (!response.ok) {
+                    const err = await response.json();
+                    resultadoDiv.textContent = "❌ " + err.detail;
+                    resultadoDiv.classList.add("erro");
+                    resultadoDiv.style.display = "block";
+                    return;
+                }
+
+                const data = await response.json();
+                resultadoDiv.textContent = `CEP: ${data.cep} → Segmento: ${data.segmento}`;
+                resultadoDiv.style.display = "block";
+
+            } catch (error) {
+                resultadoDiv.textContent = "❌ Erro ao conectar com a API.";
+                resultadoDiv.classList.add("erro");
+                resultadoDiv.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
