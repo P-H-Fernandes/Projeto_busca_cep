@@ -35,7 +35,7 @@ def normalize_cep(cep: str) -> str:
 
 @app.get("/")
 def root():
-    return FileResponse("frontend/index.html")
+    return FileResponse("index.html")
 
 @app.get("/health")
 def health():
